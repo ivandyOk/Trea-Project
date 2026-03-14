@@ -16,6 +16,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { onMounted } from 'vue';
   import { NScrollbar, NSpin } from 'naive-ui';
 
   import banner from './components/banner.vue';
@@ -28,6 +29,19 @@
   const props = defineProps<{
     isPreview?: boolean;
   }>();
+
+  // 标记登录页加载完成，用于移除加载动画
+  onMounted(() => {
+    // 延迟100ms确保DOM完全渲染
+    setTimeout(() => {
+      const loadingEl = document.getElementById('loading');
+      if (loadingEl) {
+        loadingEl.style.display = 'none';
+      }
+      // 设置全局标记
+      (window as any).__loginLoaded = true;
+    }, 100);
+  });
 </script>
 
 <style lang="less" scoped>
