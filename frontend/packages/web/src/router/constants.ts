@@ -24,7 +24,16 @@ export const NOT_FOUND = {
 };
 
 // 路由白名单，无需校验权限与登录状态
-export const WHITE_LIST = [NOT_FOUND];
+export const WHITE_LIST = [
+  NOT_FOUND,
+  {
+    name: 'login',
+    path: '/login',
+    meta: {
+      requiresAuth: false,
+    },
+  },
+];
 
 // 重定向中转站路由
 export const REDIRECT_ROUTE_NAME = 'Redirect';

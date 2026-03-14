@@ -17,37 +17,55 @@ import useDiscreteApi from './hooks/useDiscreteApi';
 import router from './router';
 import store from './store';
 
+// 判断当前是否在登录页
+function isLoginPage() {
+  const { hash } = window.location;
+  return hash === '#/login' || hash === '' || hash === '#/';
+}
+
 async function setupApp() {
   const app = createApp(App);
   const { message } = useDiscreteApi();
 
   app.use(store);
-  // 注册国际化，需要异步阻塞，确保语言包加载完毕
-  await setupI18n(app);
 
-  app.component('CrmIcon', CrmIcon);
-
-  // 获取默认语言
-  const localLocale = localStorage.getItem('CRM-locale');
-  if (!localLocale) {
-    // TODO 国际化接口对接
-    // const defaultLocale = await getDefaultLocale();
-    const { changeLocale } = useLocale(message.loading);
-    changeLocale('zh-CN');
-  }
-
-  app.use(router);
-
-  // 初始化本地存储
+  // 初始化本地存储（同步操作，不阻塞）
   localforage.config({
-    driver: localforage.INDEXEDDB, // 选择后端存储，这里使用 IndexedDB
-    name: 'CordysCrm', // 数据库名称
-    version: 1.0, // 数据库版本
-    storeName: 'crmTable', // 存储空间名称
+    driver: localforage.INDEXEDDB,
+    name: 'CordysCrm',
+    version: 1.0,
+    storeName: 'crmTable',
   });
 
-  app.use(directive);
-  app.mount('#app');
+  // 对于登录页，先初始化i18n（必须先初始化，否则App.vue会用到），但不等待异步语言包
+  if (isLoginPage()) {
+    // 先同步初始化i18n（这步不阻塞，因为是同步操作）
+    await setupI18n(app);
+    
+    // 注册最基本的组件和路由
+    app.component('CrmIcon', CrmIcon);
+    app.use(router);
+    app.use(directive);
+
+    // 立即挂载应用
+    app.mount('#app');
+  } else {
+    // 非登录页，保持原有完整的初始化逻辑
+    await setupI18n(app);
+    app.component('CrmIcon', CrmIcon);
+
+    const localLocale = localStorage.getItem('CRM-locale');
+    if (!localLocale) {
+      const locale = useLocale(message.loading);
+      const { changeLocale } = locale;
+      changeLocale('zh-CN');
+    }
+
+    app.use(router);
+
+    app.use(directive);
+    app.mount('#app');
+  }
 }
 
 setupApp();

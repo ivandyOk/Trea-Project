@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+  import { computed, h, onBeforeMount, onBeforeUnmount, onMounted } from 'vue';
   import { useRouter } from 'vue-router';
   import { dateEnUS, dateZhCN, enUS, NConfigProvider, NDialogProvider, NMessageProvider, zhCN } from 'naive-ui';
 
@@ -34,6 +35,12 @@
   import { WHITE_LIST } from './router/constants';
   import useLicenseStore from './store/modules/setting/license';
   import useUserStore from './store/modules/user';
+
+  // 判断当前是否在登录页
+  const isLoginPage = computed(() => {
+    const { hash } = window.location;
+    return hash === '#/login' || hash === '' || hash === '#/';
+  });
 
   const { goUserHasPermissionPage, logout } = useUser();
 
@@ -80,7 +87,6 @@
             url.searchParams.delete(param);
           });
           const newUrl = url.toString();
-          // 或者在不刷新页面的情况下更新URL（比如使用 History API）
           window.history.replaceState({}, document.title, newUrl);
         }
       }
@@ -96,7 +102,30 @@
     }
   }
 
+  // 统一的初始化逻辑
   onBeforeMount(async () => {
+    // 登录页时，只做最基本的检查，其他都延迟执行
+    if (isLoginPage.value) {
+      // 延迟执行所有非必要的初始化，不阻塞登录页显示
+      setTimeout(async () => {
+        try {
+          appStore.initThirdPartyResource();
+          await licenseStore.getValidateLicense();
+          if (licenseStore.hasLicense()) {
+            await appStore.initPageConfig();
+            if (appStore.pageConfig.icon[0]?.url) {
+              setFavicon(appStore.pageConfig.icon[0]?.url);
+            }
+          }
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.log(error);
+        }
+      }, 100);
+      return;
+    }
+
+    // 非登录页的完整初始化逻辑
     const isWXWork = navigator.userAgent.includes('wxwork');
     const isDingTalk =
       navigator.userAgent.includes('dingtalk') ||
@@ -108,6 +137,7 @@
       navigator.userAgent.includes('feishu') ||
       navigator.userAgent.includes('lark') ||
       getQueryVariable('state') === 'LARK';
+
     if (!hasToken()) {
       if (isWXWork) {
         await handleOauthLogin('wecom', CompanyTypeEnum.WE_COM_OAUTH2, false);
@@ -121,6 +151,20 @@
     if (WHITE_LIST.find((el) => window.location.hash.split('#')[1].includes(el.path)) === undefined) {
       await userStore.checkIsLogin(isWXWork || isDingTalk || isLark);
       appStore.setLoginLoading(false);
+    }
+
+    try {
+      appStore.initThirdPartyResource();
+      await licenseStore.getValidateLicense();
+      if (licenseStore.hasLicense()) {
+        await appStore.initPageConfig();
+        if (appStore.pageConfig.icon[0]?.url) {
+          setFavicon(appStore.pageConfig.icon[0]?.url);
+        }
+      }
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.log(error);
     }
   });
 
@@ -143,22 +187,6 @@
   }
   watchStyle(appStore.pageConfig.style, appStore.pageConfig);
   watchTheme(appStore.pageConfig.theme, appStore.pageConfig);
-
-  onBeforeMount(async () => {
-    try {
-      appStore.initThirdPartyResource();
-      await licenseStore.getValidateLicense();
-      if (licenseStore.hasLicense()) {
-        await appStore.initPageConfig();
-        if (appStore.pageConfig.icon[0]?.url) {
-          setFavicon(appStore.pageConfig.icon[0]?.url);
-        }
-      }
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.log(error);
-    }
-  });
 
   onMounted(() => {
     adjustOSTheme();

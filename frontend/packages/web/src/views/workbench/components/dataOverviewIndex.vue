@@ -108,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+  import { h, nextTick } from 'vue';
   import {
     NButton,
     NPopover,
@@ -120,7 +121,6 @@
     NTreeSelect,
     TreeOption,
   } from 'naive-ui';
-  import { h, nextTick } from 'vue';
 
   import { FormDesignKeyEnum } from '@lib/shared/enums/formDesignEnum';
   import { useI18n } from '@lib/shared/hooks/useI18n';

@@ -11,6 +11,7 @@ const CDR = createAxios({
   useAppStore,
   showErrorMsg: message.error,
   checkStatus,
+  timeout: 30 * 1000, // 设置默认超时为30秒
 });
 
 export default CDR;

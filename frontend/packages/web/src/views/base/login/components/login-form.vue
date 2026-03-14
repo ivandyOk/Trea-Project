@@ -216,12 +216,26 @@
           setLoginType(userInfo.value.authenticate);
           Message.success(t('login.form.login.success'));
           goUserHasPermissionPage();
-        } catch (err) {
+        } catch (err: any) {
           // eslint-disable-next-line no-console
           console.log(err);
+          // 超时和网络错误处理
+          const errorMsg = err?.message || err || t('login.form.login.failed');
+          if (errorMsg.toString().includes('timeout') || errorMsg.toString().includes('超时')) {
+            Message.error(t('login.form.login.timeout', '登录请求超时，请稍后重试'));
+          } else if (errorMsg.toString().includes('Network Error') || errorMsg.toString().includes('网络')) {
+            Message.error(t('login.form.login.networkError', '网络连接异常，请检查网络后重试'));
+          } else {
+            Message.error(errorMsg);
+          }
         } finally {
           setLoading(false);
-          userStore.getAuthentication();
+          try {
+            userStore.getAuthentication();
+          } catch (authErr) {
+            // 忽略认证请求的错误，避免影响登录流程
+            console.log('Authentication check error:', authErr);
+          }
         }
       }
     });
@@ -322,25 +336,35 @@
 
   onMounted(async () => {
     if (!props.isPreview) {
-      // userStore.getAuthentication();
-      // TODO license 先放开
-      // if (licenseStore.hasLicense()) {
-      //   initPlatformInfo();
-      // }
-      initPlatformInfo();
-      appStore.initPublicKey();
-      try {
-        if (isLoginExpires()) {
-          preheat.value = false;
-          clearToken();
-        } else {
-          preheat.value = await userStore.isLogin();
+      // 先设置预加载为false，让登录表单立即显示
+      preheat.value = false;
+
+      // 延迟执行非关键初始化，不阻塞登录表单显示
+      setTimeout(async () => {
+        try {
+          await appStore.initPublicKey();
+        } catch (e) {
+          console.log('Init public key error:', e);
         }
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.log(e);
-        preheat.value = false;
-      }
+
+        try {
+          await initPlatformInfo();
+        } catch (e) {
+          console.log('Init platform info error:', e);
+        }
+
+        try {
+          if (isLoginExpires()) {
+            clearToken();
+          } else {
+            preheat.value = await userStore.isLogin();
+          }
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          console.log(e);
+          preheat.value = false;
+        }
+      }, 0);
     }
   });
 </script>

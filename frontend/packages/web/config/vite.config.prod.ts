@@ -18,9 +18,27 @@ export default mergeConfig(
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            vue: ['vue', 'vue-router', 'pinia', '@vueuse/core', 'vue-i18n'],
-            chart: ['echarts', 'vue-echarts'],
+          manualChunks: (id) => {
+            // 登录页相关代码独立拆分
+            if (id.includes('views/base/login')) {
+              return 'login';
+            }
+            // Naive UI 组件库独立拆分
+            if (id.includes('node_modules/naive-ui')) {
+              return 'naive-ui';
+            }
+            // Vue 生态相关
+            if (id.includes('node_modules/vue') || id.includes('node_modules/vue-router') || id.includes('node_modules/pinia')) {
+              return 'vue';
+            }
+            // 图表库独立拆分
+            if (id.includes('node_modules/echarts')) {
+              return 'chart';
+            }
+            // 其他第三方库
+            if (id.includes('node_modules')) {
+              return 'vendor';
+            }
           },
         },
       },
