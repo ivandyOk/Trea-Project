@@ -1,0 +1,28 @@
+{
+  "name": "threejs-3d-scene",
+  "version": "1.0.0",
+  "description": "Interactive 3D scene with Three.js featuring cube with PBR materials and lighting",
+  "main": "src/main.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.158.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.158.0",
+    "typescript": "^5.2.2",
+    "vite": "^5.0.0"
+  },
+  "keywords": [
+    "threejs",
+    "3d",
+    "webgl",
+    "interactive",
+    "pbr-materials"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

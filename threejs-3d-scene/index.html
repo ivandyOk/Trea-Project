@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Three.js 3D 交互场景</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: 'Arial', sans-serif;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 300px;
+        }
+        
+        #info h3 {
+            margin: 0 0 10px 0;
+            color: #409eff;
+            font-size: 16px;
+        }
+        
+        #info p {
+            margin: 5px 0;
+        }
+        
+        canvas {
+            display: block;
+            cursor: grab;
+        }
+        
+        canvas:active {
+            cursor: grabbing;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .loading::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #409eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="info">
+            <h3>Three.js 3D 交互场景</h3>
+            <p><strong>操作说明：</strong></p>
+            <p>🖱️ 鼠标拖拽：旋转视角</p>
+            <p>🎯 滚轮：缩放视角</p>
+            <p><strong>场景参数：</strong></p>
+            <p>📦 立方体位置：(0, 0, 0)</p>
+            <p>📷 相机位置：(5, 5, 10)</p>
+            <p>🎨 材质：金属度 0.7，粗糙度 0.3</p>
+            <p>💡 光影：环境光 + 方向光</p>
+        </div>
+        <div class="loading" id="loading">正在加载 3D 场景...</div>
+    </div>
+    
+    <!-- 使用 Vite 的模块加载方式 -->
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
