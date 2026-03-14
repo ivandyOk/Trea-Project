@@ -142,7 +142,6 @@
 
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { NSpin } from 'naive-ui';
 
   import { useI18n } from '@lib/shared/hooks/useI18n';
   import { abbreviateNumber, getGenerateId } from '@lib/shared/method';
